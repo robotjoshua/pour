@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POUR · Rooms Between</title>
+<script>(function(){try{var t=localStorage.getItem('pour-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}document.documentElement.className='js';})();</script>
+<style>
+  :root { --bg:#fff; --fg:#000; --mid:#6b6b6b; --line:#d9d9d9; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#000; --fg:#fff; --mid:#8f8f8f; --line:#2b2b2b; } }
+  :root[data-theme="dark"] { --bg:#000; --fg:#fff; --mid:#8f8f8f; --line:#2b2b2b; }
+  html, body, * { scrollbar-width:none; -ms-overflow-style:none; box-sizing:border-box; }
+  *::-webkit-scrollbar { width:0; height:0; display:none; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:Archivo, "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; font-variant-numeric:tabular-nums; }
+  main { padding:16px; max-width:560px; margin:0 auto; }
+  img { display:block; width:100%; height:auto; border:1px solid var(--line); }
+  h1 { font-family:Helvetica, "Helvetica Neue", Arial, sans-serif; font-size:34px; line-height:1; margin:20px 0 6px; font-weight:700; letter-spacing:-.01em; }
+  .cap { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--mid); }
+  ol { list-style:none; margin:18px 0 0; padding:0; border-top:1px solid var(--fg); }
+  li { border-bottom:1px solid var(--line); }
+  li button { display:flex; width:100%; gap:14px; align-items:baseline; padding:13px 2px; background:none; border:0; color:inherit; font:inherit; font-size:16px; text-align:left; cursor:pointer; transition:background .18s, color .18s, padding .18s; }
+  li button:hover, li button:focus-visible { padding-left:10px; outline:none; }
+  li.on button { background:var(--fg); color:var(--bg); padding-left:10px; padding-right:10px; }
+  .n { width:2ch; color:var(--mid); } li.on .n, li.on .d { color:inherit; }
+  .t { flex:1; font-weight:600; } .d { color:var(--mid); }
+  .o { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--mid); } li.on .o { color:inherit; }
+  audio { display:block; width:100%; height:36px; margin:0 0 10px; }
+  .js li audio { display:none; }
+  .bar { display:flex; gap:10px; align-items:center; margin-top:18px; }
+  .bar button { font:inherit; font-size:11px; letter-spacing:.16em; text-transform:uppercase; padding:10px 14px; width:118px; background:var(--bg); color:var(--fg); border:1px solid var(--fg); cursor:pointer; transition:background .18s, color .18s; }
+  .bar button:hover { background:var(--fg); color:var(--bg); }
+  .prog { flex:1; height:12px; border:1px solid var(--fg); cursor:pointer; position:relative; }
+  .prog i { position:absolute; left:0; top:0; bottom:0; width:0; background:var(--fg); }
+  html:not(.js) .bar { display:none; }
+  .dl { display:block; margin-top:18px; font-size:11px; letter-spacing:.16em; text-transform:uppercase; text-decoration:none; text-align:center; padding:12px 14px; background:var(--fg); color:var(--bg); border:1px solid var(--fg); transition:background .18s, color .18s; }
+  .dl:hover, .dl:focus-visible { background:var(--bg); color:var(--fg); outline:none; }
+  .dl small { display:block; margin-top:4px; font-size:10px; letter-spacing:.12em; opacity:.7; }
+  .now { margin-top:10px; min-height:1.4em; }
+  .eq { margin-top:18px; border-top:1px solid var(--line); padding-top:12px; }
+  .eq .row { display:flex; align-items:center; gap:10px; height:28px; font-size:12px; }
+  .eq .row span:first-child { width:6ch; color:var(--mid); }
+  .eq .row input { flex:1; min-width:0; accent-color:var(--fg); }
+  .eq .row .v { width:5ch; text-align:right; }
+  .eq .bar { margin-top:10px; } .eq .bar button { width:96px; }
+  @media (min-width: 900px) {
+    main { max-width:1040px; display:grid; grid-template-columns:400px 1fr; gap:56px; padding:56px 40px; align-items:start; }
+    aside { position:sticky; top:56px; }
+    h1 { font-size:44px; }
+    ol { margin-top:0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <aside>
+    <img src="cover.png" alt="POUR, Rooms Between: the name POUR in white Helvetica on a black square">
+    <h1>POUR</h1>
+    <div class="cap">Rooms Between · 2026 · 19 songs · 67:08</div>
+    <a class="dl" href="https://github.com/robotjoshua/pour/releases/download/rooms-between/POUR-Rooms-Between-Full-Album.zip" download>Download the full album<small>FLAC lossless + MP3 320 · cover · 375 MB</small></a>
+    <div class="bar"><button id="pp" type="button">Play</button><div class="prog" id="pr"><i></i></div><button id="th" type="button">Light / dark</button></div>
+    <div class="bar ab"><button id="ab" type="button" aria-pressed="false">Master</button><span class="cap">Press to hear the same moment as it was before mastering</span></div>
+    <div class="cap now" id="now"></div>
+    <div class="eq" id="eq" hidden>
+      <div class="cap">Equalizer · yours, live on what is playing</div>
+      <div id="eqr"></div>
+      <div class="bar"><button id="eq0" type="button">Flat</button><button id="eqc" type="button">Copy</button></div>
+      <div class="cap now" id="eqm">Set it by ear, press Copy, paste it to Claude: it is then made part of the album.</div>
+    </div>
+  </aside>
+  <section>
+    <ol>
+      <li><button type="button" data-i="0" aria-label="Play Shuke"><span class="n">01</span><span class="t">Shuke</span><span class="o">Threshold</span><span class="d">3:41</span></button><audio controls preload="none" src="mp3/01%20Shuke.mp3"></audio></li>
+      <li><button type="button" data-i="1" aria-label="Play Ikula"><span class="n">02</span><span class="t">Ikula</span><span class="o">Lantern</span><span class="d">3:46</span></button><audio controls preload="none" src="mp3/02%20Ikula.mp3"></audio></li>
+      <li><button type="button" data-i="2" aria-label="Play Lohave"><span class="n">03</span><span class="t">Lohave</span><span class="o">Causeway</span><span class="d">3:41</span></button><audio controls preload="none" src="mp3/03%20Lohave.mp3"></audio></li>
+      <li><button type="button" data-i="3" aria-label="Play Horim"><span class="n">04</span><span class="t">Horim</span><span class="o">Stairwell</span><span class="d">3:59</span></button><audio controls preload="none" src="mp3/04%20Horim.mp3"></audio></li>
+      <li><button type="button" data-i="4" aria-label="Play Ihutal"><span class="n">05</span><span class="t">Ihutal</span><span class="o">Undertow</span><span class="d">3:43</span></button><audio controls preload="none" src="mp3/05%20Ihutal.mp3"></audio></li>
+      <li><button type="button" data-i="5" aria-label="Play Lekila"><span class="n">06</span><span class="t">Lekila</span><span class="o">Cistern</span><span class="d">4:27</span></button><audio controls preload="none" src="mp3/06%20Lekila.mp3"></audio></li>
+      <li><button type="button" data-i="6" aria-label="Play Shula"><span class="n">07</span><span class="t">Shula</span><span class="o">Paean</span><span class="d">2:45</span></button><audio controls preload="none" src="mp3/07%20Shula.mp3"></audio></li>
+      <li><button type="button" data-i="7" aria-label="Play Merekir"><span class="n">08</span><span class="t">Merekir</span><span class="o">Clockwork</span><span class="d">4:05</span></button><audio controls preload="none" src="mp3/08%20Merekir.mp3"></audio></li>
+      <li><button type="button" data-i="8" aria-label="Play Beheer"><span class="n">09</span><span class="t">Beheer</span><span class="o">Vellum</span><span class="d">4:05</span></button><audio controls preload="none" src="mp3/09%20Beheer.mp3"></audio></li>
+      <li><button type="button" data-i="9" aria-label="Play Unila"><span class="n">10</span><span class="t">Unila</span><span class="o">Ugarit</span><span class="d">3:09</span></button><audio controls preload="none" src="mp3/10%20Unila.mp3"></audio></li>
+      <li><button type="button" data-i="10" aria-label="Play Irel"><span class="n">11</span><span class="t">Irel</span><span class="o">Mirror</span><span class="d">3:43</span></button><audio controls preload="none" src="mp3/11%20Irel.mp3"></audio></li>
+      <li><button type="button" data-i="11" aria-label="Play Ruti"><span class="n">12</span><span class="t">Ruti</span><span class="o">Ember</span><span class="d">3:38</span></button><audio controls preload="none" src="mp3/12%20Ruti.mp3"></audio></li>
+      <li><button type="button" data-i="12" aria-label="Play Nusash"><span class="n">13</span><span class="t">Nusash</span><span class="o">Silk</span><span class="d">2:45</span></button><audio controls preload="none" src="mp3/13%20Nusash.mp3"></audio></li>
+      <li><button type="button" data-i="13" aria-label="Play Ameshir"><span class="n">14</span><span class="t">Ameshir</span><span class="o">Hollow</span><span class="d">3:43</span></button><audio controls preload="none" src="mp3/14%20Ameshir.mp3"></audio></li>
+      <li><button type="button" data-i="14" aria-label="Play Hudikam"><span class="n">15</span><span class="t">Hudikam</span><span class="o">Libation</span><span class="d">2:07</span></button><audio controls preload="none" src="mp3/15%20Hudikam.mp3"></audio></li>
+      <li><button type="button" data-i="15" aria-label="Play Raniku"><span class="n">16</span><span class="t">Raniku</span><span class="o">Horizon</span><span class="d">3:33</span></button><audio controls preload="none" src="mp3/16%20Raniku.mp3"></audio></li>
+      <li><button type="button" data-i="16" aria-label="Play Kishukun"><span class="n">17</span><span class="t">Kishukun</span><span class="o">Lodestar</span><span class="d">3:22</span></button><audio controls preload="none" src="mp3/17%20Kishukun.mp3"></audio></li>
+      <li><button type="button" data-i="17" aria-label="Play Himish"><span class="n">18</span><span class="t">Himish</span><span class="o">Retrace</span><span class="d">2:53</span></button><audio controls preload="none" src="mp3/18%20Himish.mp3"></audio></li>
+      <li><button type="button" data-i="18" aria-label="Play Damita"><span class="n">19</span><span class="t">Damita</span><span class="o">Keystone</span><span class="d">4:05</span></button><audio controls preload="none" src="mp3/19%20Damita.mp3"></audio></li>
+    </ol>
+  </section>
+</main>
+<script>
+(function () {
+  var li = [].slice.call(document.querySelectorAll('li')), au = li.map(function (l) { return l.querySelector('audio'); }), cur = -1;
+  var pp = document.getElementById('pp'), pr = document.getElementById('pr'), bar = pr.firstChild, now = document.getElementById('now');
+  function fmt(s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  function show() { li.forEach(function (l, i) { l.className = i === cur ? 'on' : ''; }); pp.textContent = cur >= 0 && !au[cur].paused ? 'Pause' : 'Play'; }
+  /* THE EQUALIZER, HIS (owner: "become an equalizer on steroids"): nine bands on whatever is playing, kept between
+     visits; Copy gives the settings as a line of text. Only when the page is served (a page opened from disk may
+     not read its own audio) */
+  var EQF = [31, 63, 125, 250, 500, 1000, 2000, 4000, 8000], eq = document.getElementById('eq'), AC = window.AudioContext || window.webkitAudioContext;
+  var ac = null, fl = [], vals = null, eqOn = !!AC && location.protocol.indexOf('http') === 0;
+  try { vals = JSON.parse(localStorage.getItem('pour-eq')); } catch (e) {}
+  if (!vals || vals.length !== EQF.length) vals = EQF.map(function () { return 0; });
+  function eqText() { return 'POUR EQ: ' + EQF.map(function (f, k) { return (f >= 1000 ? f / 1000 + 'k' : f) + ' ' + (vals[k] > 0 ? '+' : '') + vals[k]; }).join(', ') + ' dB'; }
+  function wire(i) {
+    var k;
+    if (!eqOn) return;
+    if (!ac) {
+      ac = new AC();
+      fl = EQF.map(function (f, q) { var b = ac.createBiquadFilter(); b.type = q === 0 ? 'lowshelf' : q === EQF.length - 1 ? 'highshelf' : 'peaking'; b.frequency.value = f; b.Q.value = 1.1; b.gain.value = vals[q]; return b; });
+      for (k = 0; k < fl.length; k++) fl[k].connect(fl[k + 1] || ac.destination);
+    }
+    if (!au[i]._w) { ac.createMediaElementSource(au[i]).connect(fl[0]); au[i]._w = 1; }
+    if (ac.state === 'suspended') ac.resume();
+  }
+  if (eqOn) {
+    eq.hidden = false;
+    EQF.forEach(function (f, k) {
+      var r = document.createElement('div'), a = document.createElement('span'), s = document.createElement('input'), v = document.createElement('span');
+      r.className = 'row'; a.textContent = (f >= 1000 ? f / 1000 + ' k' : f) + ' Hz'; v.className = 'v';
+      s.type = 'range'; s.min = -12; s.max = 12; s.step = 0.5; s.value = vals[k]; s.setAttribute('aria-label', a.textContent);
+      function put() { vals[k] = +s.value; v.textContent = (vals[k] > 0 ? '+' : '') + vals[k]; if (fl[k]) fl[k].gain.value = vals[k]; try { localStorage.setItem('pour-eq', JSON.stringify(vals)); } catch (e) {} }
+      s.oninput = put; put();
+      r.appendChild(a); r.appendChild(s); r.appendChild(v); document.getElementById('eqr').appendChild(r);
+    });
+    document.getElementById('eq0').onclick = function () { [].forEach.call(document.querySelectorAll('#eqr input'), function (s) { s.value = 0; s.oninput(); }); };
+    document.getElementById('eqc').onclick = function () {
+      var t = eqText(), m = document.getElementById('eqm');
+      function shown() { m.textContent = t; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { m.textContent = 'Copied: ' + t; }, shown); else shown();
+    };
+  }
+  function play(i) { if (cur >= 0 && cur !== i) { au[cur].pause(); au[cur].currentTime = 0; } cur = i; wire(i); au[i].play(); show(); }
+  li.forEach(function (l, i) {
+    l.querySelector('button').onclick = function () { if (i === cur && !au[i].paused) { au[i].pause(); show(); } else play(i); };
+    au[i].onended = function () { if (i + 1 < au.length) play(i + 1); else { cur = -1; bar.style.width = '0'; now.textContent = ''; show(); } };
+    au[i].ontimeupdate = function () { if (i !== cur) return; bar.style.width = (100 * au[i].currentTime / (au[i].duration || 1)) + '%'; now.textContent = l.querySelector('.t').textContent + ' · ' + l.querySelector('.o').textContent + ' · ' + fmt(au[i].currentTime) + ' / ' + fmt(au[i].duration); };
+    au[i].onpause = au[i].onplay = show;
+  });
+  pp.onclick = function () { if (cur < 0) play(0); else if (au[cur].paused) au[cur].play(); else au[cur].pause(); show(); };
+  pr.onclick = function (e) { if (cur < 0) return; var r = pr.getBoundingClientRect(); au[cur].currentTime = (au[cur].duration || 0) * (e.clientX - r.left) / r.width; };
+  /* master or before: the same song at the same moment from the other folder */
+  var ab = document.getElementById('ab'), flat = false;
+  if (ab) ab.onclick = function () {
+    var was = cur, t = cur >= 0 ? au[cur].currentTime : 0, playing = cur >= 0 && !au[cur].paused;
+    flat = !flat; ab.textContent = flat ? 'Before' : 'Master'; ab.setAttribute('aria-pressed', flat ? 'true' : 'false');
+    au.forEach(function (a) { var s = a.getAttribute('src'); a.setAttribute('src', (flat ? 'flat' : 'mp3') + s.slice(s.indexOf('/'))); });
+    if (was >= 0) { au[was].load(); au[was].addEventListener('loadedmetadata', function go() { au[was].removeEventListener('loadedmetadata', go); au[was].currentTime = t; if (playing) au[was].play(); }); }
+  };
+  document.getElementById('th').onclick = function () {
+    var d = document.documentElement, dark = d.getAttribute('data-theme') ? d.getAttribute('data-theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    d.setAttribute('data-theme', dark ? 'light' : 'dark'); try { localStorage.setItem('pour-theme', dark ? 'light' : 'dark'); } catch (e) {}
+  };
+})();
+</script>
+</body>
+</html>

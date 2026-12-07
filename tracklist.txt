@@ -1,0 +1,28 @@
+POUR
+Rooms Between (2026)
+
+01  Shuke       Threshold   3:41
+02  Ikula       Lantern     3:46
+03  Lohave      Causeway    3:41
+04  Horim       Stairwell   3:59
+05  Ihutal      Undertow    3:43
+06  Lekila      Cistern     4:27
+07  Shula       Paean       2:45
+08  Merekir     Clockwork   4:05
+09  Beheer      Vellum      4:05
+10  Unila       Ugarit      3:09
+11  Irel        Mirror      3:43
+12  Ruti        Ember       3:38
+13  Nusash      Silk        2:45
+14  Ameshir     Hollow      3:43
+15  Hudikam     Libation    2:07
+16  Raniku      Horizon     3:33
+17  Kishukun    Lodestar    3:22
+18  Himish      Retrace     2:53
+19  Damita      Keystone    4:05
+
+    Total                   67:08
+
+The titles are in the old tongue; the second name is the title in English.
+All sound synthesised (no samples, no recordings). 44.1 kHz; flac/ is 24-bit lossless, mp3/ is 320 kbps.
+Each track at -24 LUFS integrated.
