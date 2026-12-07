@@ -96,16 +96,17 @@
   var li = [].slice.call(document.querySelectorAll('li')), au = li.map(function (l) { return l.querySelector('audio'); }), cur = -1;
   var pp = document.getElementById('pp'), pr = document.getElementById('pr'), bar = pr.firstChild, now = document.getElementById('now');
   function fmt(s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
-  function show() { li.forEach(function (l, i) { l.className = i === cur ? 'on' : ''; }); pp.textContent = cur >= 0 && !au[cur].paused ? 'Pause' : 'Play'; }
+  function show() { li.forEach(function (l, i) { l.className = i === cur ? 'on' : ''; }); pp.textContent = cur >= 0 && !pl.paused ? 'Pause' : 'Play'; if (ms) ms.playbackState = cur < 0 ? 'none' : pl.paused ? 'paused' : 'playing'; }
   /* THE EQUALIZER, HIS (owner: "become an equalizer on steroids"): nine bands on whatever is playing, kept between
      visits; Copy gives the settings as a line of text. Only when the page is served (a page opened from disk may
      not read its own audio) */
   var EQF = [31, 63, 125, 250, 500, 1000, 2000, 4000, 8000], eq = document.getElementById('eq'), AC = window.AudioContext || window.webkitAudioContext;
-  var ac = null, fl = [], vals = null, eqOn = !!AC && location.protocol.indexOf('http') === 0;
+  /* (not on a phone: sound sent through the audio graph stops when the screen goes dark) */
+  var ac = null, fl = [], vals = null, eqOn = !!AC && location.protocol.indexOf('http') === 0 && !(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   try { vals = JSON.parse(localStorage.getItem('pour-eq')); } catch (e) {}
   if (!vals || vals.length !== EQF.length) vals = EQF.map(function () { return 0; });
   function eqText() { return 'POUR EQ: ' + EQF.map(function (f, k) { return (f >= 1000 ? f / 1000 + 'k' : f) + ' ' + (vals[k] > 0 ? '+' : '') + vals[k]; }).join(', ') + ' dB'; }
-  function wire(i) {
+  function wire() {
     var k;
     if (!eqOn) return;
     if (!ac) {
@@ -113,7 +114,7 @@
       fl = EQF.map(function (f, q) { var b = ac.createBiquadFilter(); b.type = q === 0 ? 'lowshelf' : q === EQF.length - 1 ? 'highshelf' : 'peaking'; b.frequency.value = f; b.Q.value = 1.1; b.gain.value = vals[q]; return b; });
       for (k = 0; k < fl.length; k++) fl[k].connect(fl[k + 1] || ac.destination);
     }
-    if (!au[i]._w) { ac.createMediaElementSource(au[i]).connect(fl[0]); au[i]._w = 1; }
+    if (!pl._w) { ac.createMediaElementSource(pl).connect(fl[0]); pl._w = 1; }
     if (ac.state === 'suspended') ac.resume();
   }
   if (eqOn) {
@@ -133,22 +134,34 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { m.textContent = 'Copied: ' + t; }, shown); else shown();
     };
   }
-  function play(i) { if (cur >= 0 && cur !== i) { au[cur].pause(); au[cur].currentTime = 0; } cur = i; wire(i); au[i].play(); show(); }
-  li.forEach(function (l, i) {
-    l.querySelector('button').onclick = function () { if (i === cur && !au[i].paused) { au[i].pause(); show(); } else play(i); };
-    au[i].onended = function () { if (i + 1 < au.length) play(i + 1); else { cur = -1; bar.style.width = '0'; now.textContent = ''; show(); } };
-    au[i].ontimeupdate = function () { if (i !== cur) return; bar.style.width = (100 * au[i].currentTime / (au[i].duration || 1)) + '%'; now.textContent = l.querySelector('.t').textContent + ' · ' + l.querySelector('.o').textContent + ' · ' + fmt(au[i].currentTime) + ' / ' + fmt(au[i].duration); };
-    au[i].onpause = au[i].onplay = show;
-  });
-  pp.onclick = function () { if (cur < 0) play(0); else if (au[cur].paused) au[cur].play(); else au[cur].pause(); show(); };
-  pr.onclick = function (e) { if (cur < 0) return; var r = pr.getBoundingClientRect(); au[cur].currentTime = (au[cur].duration || 0) * (e.clientX - r.left) / r.width; };
+  /* ONE PLAYER FOR THE WHOLE ALBUM (owner, 2026-12-06: "make it play continuous when phone fades"): a phone keeps one
+     sounding element going with the screen off and lets it go on to the next song; a new element per song stops at the
+     first song's end. The lock screen gets the album's name, cover and controls (Media Session) */
+  var dir = 'mp3', src = au.map(function (a) { var s = a.getAttribute('src'); return s.slice(s.indexOf('/') + 1); });
+  var pl = document.createElement('audio'); pl.preload = 'auto'; pl.setAttribute('playsinline', ''); document.body.appendChild(pl);
+  var ms = navigator.mediaSession, art = new URL('cover.png', location.href).href;
+  function meta(i) { if (!ms || !window.MediaMetadata) return; ms.metadata = new MediaMetadata({ title: li[i].querySelector('.t').textContent + ' · ' + li[i].querySelector('.o').textContent, artist: 'POUR', album: 'Rooms Between', artwork: [{ src: art, type: 'image/png' }] }); }
+  function at(t, go) { pl.addEventListener('loadedmetadata', function f() { pl.removeEventListener('loadedmetadata', f); pl.currentTime = t; if (go) pl.play(); }); }
+  function play(i) { cur = i; pl.src = dir + '/' + src[i]; wire(); var p = pl.play(); if (p && p.catch) p.catch(function () {}); meta(i); show(); }
+  function next() { if (cur + 1 < src.length) play(cur + 1); else { cur = -1; pl.removeAttribute('src'); pl.load(); bar.style.width = '0'; now.textContent = ''; show(); } }
+  function prev() { if (cur > 0 && pl.currentTime < 3) play(cur - 1); else if (cur >= 0) pl.currentTime = 0; }
+  pl.onended = next; pl.onpause = pl.onplay = show;
+  pl.ontimeupdate = function () {
+    if (cur < 0) return; var l = li[cur];
+    bar.style.width = (100 * pl.currentTime / (pl.duration || 1)) + '%'; now.textContent = l.querySelector('.t').textContent + ' · ' + l.querySelector('.o').textContent + ' · ' + fmt(pl.currentTime) + ' / ' + fmt(pl.duration);
+    if (ms && ms.setPositionState && pl.duration) try { ms.setPositionState({ duration: pl.duration, position: Math.min(pl.currentTime, pl.duration), playbackRate: 1 }); } catch (e) {}
+  };
+  li.forEach(function (l, i) { l.querySelector('button').onclick = function () { if (i !== cur) play(i); else if (pl.paused) pl.play(); else pl.pause(); }; });
+  pp.onclick = function () { if (cur < 0) play(0); else if (pl.paused) pl.play(); else pl.pause(); };
+  pr.onclick = function (e) { if (cur < 0) return; var r = pr.getBoundingClientRect(); pl.currentTime = (pl.duration || 0) * (e.clientX - r.left) / r.width; };
+  if (ms) [['play', function () { if (cur < 0) play(0); else pl.play(); }], ['pause', function () { pl.pause(); }], ['nexttrack', next], ['previoustrack', prev],
+    ['seekto', function (d) { pl.currentTime = d.seekTime; }], ['seekbackward', function (d) { pl.currentTime = Math.max(0, pl.currentTime - (d.seekOffset || 10)); }],
+    ['seekforward', function (d) { pl.currentTime = Math.min(pl.duration || 0, pl.currentTime + (d.seekOffset || 10)); }]].forEach(function (h) { try { ms.setActionHandler(h[0], h[1]); } catch (e) {} });
   /* master or before: the same song at the same moment from the other folder */
   var ab = document.getElementById('ab'), flat = false;
   if (ab) ab.onclick = function () {
-    var was = cur, t = cur >= 0 ? au[cur].currentTime : 0, playing = cur >= 0 && !au[cur].paused;
-    flat = !flat; ab.textContent = flat ? 'Before' : 'Master'; ab.setAttribute('aria-pressed', flat ? 'true' : 'false');
-    au.forEach(function (a) { var s = a.getAttribute('src'); a.setAttribute('src', (flat ? 'flat' : 'mp3') + s.slice(s.indexOf('/'))); });
-    if (was >= 0) { au[was].load(); au[was].addEventListener('loadedmetadata', function go() { au[was].removeEventListener('loadedmetadata', go); au[was].currentTime = t; if (playing) au[was].play(); }); }
+    flat = !flat; dir = flat ? 'flat' : 'mp3'; ab.textContent = flat ? 'Before' : 'Master'; ab.setAttribute('aria-pressed', flat ? 'true' : 'false');
+    if (cur >= 0) { var t = pl.currentTime, go = !pl.paused; pl.src = dir + '/' + src[cur]; at(t, go); }
   };
   document.getElementById('th').onclick = function () {
     var d = document.documentElement, dark = d.getAttribute('data-theme') ? d.getAttribute('data-theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
